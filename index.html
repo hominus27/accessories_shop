@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accessories Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Tahoma,Arial,sans-serif}
+header{background:#111;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #292929}
+.logo{font-size:23px;font-weight:bold;letter-spacing:1px}
+.cart-btn{background:white;color:black;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+.hero{text-align:center;padding:85px 15px 65px;background:linear-gradient(145deg,#191919,#080808)}
+.hero h1{font-size:42px;margin:0 0 15px}
+.hero p{color:#aaa}
+.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:25px}
+.categories button{background:#171717;color:white;border:1px solid #333;padding:12px 20px;border-radius:25px;cursor:pointer}
+.categories button.active,.categories button:hover{background:white;color:black}
+.products{padding:20px 7%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:#151515;border:1px solid #292929;border-radius:14px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-5px)}
+.product-img{height:190px;background:#222;display:flex;align-items:center;justify-content:center;font-size:65px}
+.card-content{padding:18px}
+.card h3{margin:0 0 10px}
+.price{color:#bbb;margin-bottom:15px}
+.card button,.checkout{width:100%;padding:12px;border:0;border-radius:7px;background:white;color:black;font-weight:bold;cursor:pointer}
+.cart-panel{display:none;background:#151515;padding:25px 7%;border-top:1px solid #333}
+.cart-panel h2{margin-top:0}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #333}
+.remove{background:#333;color:white;border:0;padding:6px 10px;border-radius:5px;cursor:pointer}
+.total{font-size:20px;margin:20px 0}
+form{display:grid;gap:12px;max-width:450px}
+input,textarea{background:#222;color:white;border:1px solid #444;padding:13px;border-radius:7px;font-family:inherit}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929;margin-top:40px}
+@media(max-width:600px){.hero h1{font-size:30px}header{padding:17px 5%}}
+</style>
+</head>
+<body><header>
+<div class="logo">ACCESSORIES SHOP</div>
+<button class="cart-btn" onclick="toggleCart()">سبد خرید 🛒 (<span id="count">0</span>)</button>
+</header><section class="hero">
+<h1>Accessories Shop</h1>
+<p>جزئیات کوچک، استایل متفاوت.</p>
+</section><div class="categories">
+<button class="active" onclick="filterProducts('all',this)">همه محصولات</button>
+<button onclick="filterProducts('keychain',this)">جاکلیدی</button>
+<button onclick="filterProducts('doll',this)">عروسک</button>
+<button onclick="filterProducts('sticker',this)">برچسب</button>
+<button onclick="filterProducts('poster',this)">تابلو</button>
+</div><section class="products" id="products"></section><section class="cart-panel" id="cart">
+<h2>سبد خرید</h2>
+<div id="cartItems">سبد خرید خالی است.</div>
+<div class="total">مجموع: <span id="total">0</span> تومان</div>
+<h3>ثبت سفارش</h3>
+<form onsubmit="submitOrder(event)">
+<input id="customer" placeholder="نام و نام خانوادگی" required>
+<input id="phone" placeholder="شماره تماس" type="tel" required>
+<textarea id="address" placeholder="آدرس کامل" required></textarea>
+<button class="checkout" type="submit">ثبت سفارش</button>
+</form>
+</section><footer>© 2026 Accessories Shop | All Rights Reserved</footer><script>
+const products=[
+{id:1,name:"جاکلیدی فانتزی",category:"keychain",price:85000,icon:"🔑"},
+{id:2,name:"جاکلیدی خاص",category:"keychain",price:120000,icon:"🗝️"},
+{id:3,name:"عروسک خرسی",category:"doll",price:250000,icon:"🧸"},
+{id:4,name:"عروسک فانتزی",category:"doll",price:180000,icon:"🐻"},
+{id:5,name:"استیکر فانتزی",category:"sticker",price:45000,icon:"🌟"},
+{id:6,name:"پک برچسب",category:"sticker",price:65000,icon:"💖"},
+{id:7,name:"تابلو دکوراتیو",category:"poster",price:190000,icon:"🖼️"},
+{id:8,name:"تابلو مینیمال",category:"poster",price:220000,icon:"🎨"}
+];
+
+let cart=[];
+
+function money(n){return n.toLocaleString("fa-IR")}
+
+function renderProducts(list=products){
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="card">
+<div class="product-img">${p.icon}</div>
+<div class="card-content">
+<h3>${p.name}</h3>
+<div class="price">${money(p.price)} تومان</div>
+<button onclick="addToCart(${p.id})">افزودن به سبد خرید</button>
+</div>
+</div>`).join("");
+}
+
+function filterProducts(category,button){
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+renderProducts(category==="all"?products:products.filter(p=>p.category===category));
+}
+
+function addToCart(id){
+const item=products.find(p=>p.id===id);
+cart.push(item);
+updateCart();
+}
+
+function removeItem(index){
+cart.splice(index,1);
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("count").textContent=cart.length;
+document.getElementById("cartItems").innerHTML=cart.length?cart.map((p,i)=>`
+<div class="cart-item">
+<span>${p.name} - ${money(p.price)} تومان</span>
+<button class="remove" onclick="removeItem(${i})">حذف</button>
+</div>`).join(""):"سبد خرید خالی است.";
+document.getElementById("total").textContent=money(cart.reduce((sum,p)=>sum+p.price,0));
+}
+
+function toggleCart(){
+const panel=document.getElementById("cart");
+panel.style.display=panel.style.display==="block"?"none":"block";
+panel.scrollIntoView({behavior:"smooth"});
+}
+
+function submitOrder(e){
+e.preventDefault();
+if(!cart.length){alert("سبد خرید خالی است!");return;}
+const name=document.getElementById("customer").value;
+const phone=document.getElementById("phone").value;
+const address=document.getElementById("address").value;
+const items=cart.map(p=>p.name).join("، ");
+const total=cart.reduce((sum,p)=>sum+p.price,0);
+const message=`سلام، سفارش جدید دارم:
+نام: ${name}
+شماره تماس: ${phone}
+آدرس: ${address}
+محصولات: ${items}
+مبلغ کل: ${money(total)} تومان`;
+alert(message+"\n\nاین سفارش هنوز برای فروشنده ارسال نشده است.");
+}
+renderProducts();
+</script></body>
+</html>
